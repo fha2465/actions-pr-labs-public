@@ -1,0 +1,48 @@
+﻿name: Test PR Behavior
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: "3.12"
+
+      - name: Install pytest
+        run: pip install pytest
+
+      - name: Show event info
+        run: |
+          echo "EVENT NAME: ${{ github.event_name }}"
+          echo "REF: ${{ github.ref }}"
+          echo "HEAD REF: ${{ github.head_ref }}"
+          echo "BASE REF: ${{ github.base_ref }}"
+
+      - name: Check fake secret
+        run: |
+          if [ -z "$FAKE_API_KEY" ]; then
+            echo "FAKE_API_KEY is NOT available"
+          else
+            echo "FAKE_API_KEY is available"
+          fi
+        env:
+          FAKE_API_KEY: ${{ secrets.FAKE_API_KEY }}
+
+      - name: Run tests
+        run: pytest -v
